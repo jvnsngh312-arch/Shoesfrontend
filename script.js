@@ -1,6 +1,31 @@
 document.addEventListener('DOMContentLoaded', () => {
     gsap.registerPlugin(ScrollTrigger);
 
+    // Initialize Lenis for smooth scroll
+    const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        direction: 'vertical',
+        gestureDirection: 'vertical',
+        smooth: true,
+        mouseMultiplier: 1,
+        smoothTouch: false,
+        touchMultiplier: 2,
+    });
+
+    function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // Integrate Lenis with GSAP ScrollTrigger
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
     // Initial Load Animations (Staggered Reveal)
     const tl = gsap.timeline();
 
@@ -22,26 +47,49 @@ document.addEventListener('DOMContentLoaded', () => {
     // Organic Hero Shoe Float (Multi-axis)
     const heroShoe = document.querySelector('.floating-shoe');
 
-    // Entrance
+    // Entrance with a bit more drama but NO rotation
     tl.from(heroShoe, {
-        x: 100,
-        y: 50,
+        y: 150,
         opacity: 0,
-        rotation: 15,
-        scale: 0.8,
-        duration: 1.5,
+        scale: 0.6,
+        duration: 1.8,
         ease: "power3.out"
     }, "-=1.2");
 
-    // Continuous Float
+    // Continuous Subtle Float (Breathing Effect)
     gsap.to(heroShoe, {
-        y: -25,
-        x: 10,
-        rotation: 3,
-        duration: 3,
+        y: -15,
+        duration: 4,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut"
+    });
+
+    // Gentle Mouse Parallax
+    document.querySelector('.hero').addEventListener('mousemove', (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 15; // Reduced 15px range
+        const y = (e.clientY / window.innerHeight - 0.5) * 8; // Reduced 8px range
+
+        gsap.to(heroShoe, {
+            x: x,
+            y: y,
+            duration: 2.5, // Heavy luxury float
+            ease: "power2.out"
+        });
+    });
+
+    // Scroll-based Cinematic Scale (Very Subtle)
+    // No rotation, just pure vertical scale
+    gsap.to(heroShoe, {
+        scrollTrigger: {
+            trigger: ".hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 3, // extremely smooth/heavy feel
+        },
+        scale: 1.1, // Barely noticeable zoom
+        y: 50,
+        ease: "power2.inOut"
     });
 
     // ---------------------------------------------
@@ -100,9 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------------------------------------------
-    // Magnetic Button Effect
+    // Magnetic Button Effect (Apply to both types)
     // ---------------------------------------------
-    const btns = document.querySelectorAll('.btn-primary');
+    const btns = document.querySelectorAll('.btn-primary, .btn-secondary');
     btns.forEach(btn => {
         btn.addEventListener('mousemove', (e) => {
             const rect = btn.getBoundingClientRect();
@@ -138,10 +186,10 @@ document.addEventListener('DOMContentLoaded', () => {
             start: 'top 80%',
             toggleActions: "play none none reverse"
         },
-        y: 40,
+        y: 50,
         opacity: 0,
-        duration: 1,
-        ease: "power4.out"
+        duration: 1.5,
+        ease: "power3.out" // Cinematic ease
     });
 
     gsap.from('.line-break', {
@@ -158,13 +206,13 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.from('.product-card', {
         scrollTrigger: {
             trigger: '.product-grid',
-            start: 'top 75%',
+            start: 'top 85%', // Start slightly earlier for smoother feel
         },
-        y: 80,
+        y: 100,
         opacity: 0,
-        duration: 1.2,
-        stagger: 0.2,
-        ease: "power4.out"
+        duration: 1.5,
+        stagger: 0.15,
+        ease: "power3.out"
     });
 
     // Showcase Parallax
@@ -173,9 +221,10 @@ document.addEventListener('DOMContentLoaded', () => {
             trigger: '.showcase',
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 1
+            scrub: 1.5
         },
         y: 50, // Gentle parallax
+        scale: 1.1, // Gentle zoom on scroll
         ease: 'none'
     });
 
